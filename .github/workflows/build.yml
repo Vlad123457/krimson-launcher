@@ -11,10 +11,17 @@ jobs:
           java-version: '17'
       - name: Распаковать и собрать
         run: |
+          set -x
+          echo "=== ФАЙЛЫ В РЕПОЗИТОРИИ ==="
+          ls -la
           unzip -o Krimson_Studio_kit_FULL.zip
+          echo "=== ЧТО ВНУТРИ АРХИВА ==="
+          find . -maxdepth 4 | head -40
+          echo "=== ИЩЕМ GRADLEW ==="
+          find . -name gradlew
           DIR=$(dirname "$(find . -name gradlew | head -1)")
           chmod +x "$DIR/gradlew"
-          (cd "$DIR" && ./gradlew assembleDebug)
+          (cd "$DIR" && ./gradlew assembleDebug --stacktrace)
       - uses: actions/upload-artifact@v4
         with:
           name: Krimson-Studio-APK
