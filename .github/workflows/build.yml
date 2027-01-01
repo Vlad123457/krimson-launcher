@@ -10,21 +10,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download game from Dropbox
+      - name: Download launcher v4.0
         run: |
-          curl -L -o project.zip "https://www.dropbox.com/scl/fi/44dhmf5z5l4tg8qlmsbrf/krimson_engine_v5.0.zip?rlkey=dwafvt4eldcste8a620lmfi4t&st=w8gcrq1r&dl=1"
-          unzip -o project.zip
+          curl -L -o launcher.zip "https://www.dropbox.com/scl/fi/pp9b4qmv6b88xhfzztnwn/krimson_engine_v4.0.zip?rlkey=pir9295d3kgtsar4ho8w8cqbk&st=qtu582gj&dl=1"
+          unzip -o launcher.zip -d launcher_src
+
+      - name: Download engine v5.0 (server, for reference)
+        run: |
+          curl -L -o engine.zip "https://www.dropbox.com/scl/fi/44dhmf5z5l4tg8qlmsbrf/krimson_engine_v5.0.zip?rlkey=dwafvt4eldcste8a620lmfi4t&st=w8gcrq1r&dl=1"
+          unzip -o engine.zip -d engine_src || true
 
       - name: Show structure
         run: |
-          echo "--- outer archive ---"
-          ls -R . | head -40
-          echo "--- inner project.zip ---"
-          mkdir -p inner
-          unzip -o project.zip -d inner
-          find inner -type f | head -60
-          echo "--- gradle files inside ---"
-          find inner -name "settings.gradle*" -o -name "build.gradle*"
+          echo "--- launcher_src ---"
+          find launcher_src -type f | head -60
+          echo "--- gradle files in launcher ---"
+          find launcher_src -name "settings.gradle*" -o -name "build.gradle*"
+          echo "--- engine_src (top level) ---"
+          ls engine_src | head -20
 
       - name: Install Java
         uses: actions/setup-java@v4
@@ -39,8 +42,8 @@ jobs:
 
       - name: Build APK
         run: |
-          SETTINGS=$(find inner -name settings.gradle -o -name settings.gradle.kts | head -1)
-          if [ -z "$SETTINGS" ]; then echo "NO GRADLE PROJECT INSIDE"; exit 1; fi
+          SETTINGS=$(find launcher_src -name settings.gradle -o -name settings.gradle.kts | head -1)
+          if [ -z "$SETTINGS" ]; then echo "NO GRADLE PROJECT IN LAUNCHER"; exit 1; fi
           PROJ_DIR=$(dirname "$SETTINGS")
           echo "Building in: $PROJ_DIR"
           gradle -p "$PROJ_DIR" assembleDebug
