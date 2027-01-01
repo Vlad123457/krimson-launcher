@@ -16,7 +16,7 @@ jobs:
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Скачать проект с Dropbox
         run: |
-          curl -L -o project.zip "https://www.dropbox.com/scl/fi/ps4u7tjnlgsp9kjoxo5u4/0_krimson_project.zip?rlkey=b3o0are1lm4sbwxqdf6p5v6n1&st=ab1g2fjs&dl=1"
+          curl -L -o project.zip "https://www.dropbox.com/scl/fi/h329oixesfunflt7824sx/krimson_project_v2.zip?rlkey=g68clfj4o53fre7omx0u44r1x&st=xchwh7xl&dl=1"
           ls -la project.zip
           unzip -o project.zip
           ls -la
