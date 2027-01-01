@@ -16,7 +16,7 @@ jobs:
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Download project from Dropbox
         run: |
-          curl -L -o project.zip "https://www.dropbox.com/scl/fi/hartst7q4ywu6y56r5is8/krimson_project_v7.zip?rlkey=v4iw94fgywe0va5c6vln12rob&st=bsm2g969&dl=1"
+          curl -L -o project.zip "https://www.dropbox.com/scl/fi/1tlwt8h2mztsykdskszee/krimson_project_v8.zip?rlkey=dz1ke49vn5gbxtadrlimhyjzj&st=nhu7wura&dl=1"
           ls -la project.zip
           unzip -o project.zip
           ls -la
@@ -27,5 +27,5 @@ jobs:
           (cd "$DIR" && gradle assembleDebug --stacktrace)
       - uses: actions/upload-artifact@v4
         with:
-          name: Krimson-Studio-APK-v7
+          name: Krimson-Studio-APK-v8
           path: "**/app/build/outputs/apk/debug/*.apk"
