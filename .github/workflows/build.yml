@@ -1,31 +1,36 @@
 name: Build APK
-on: push
+
+on:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - name: Install Android SDK
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Download project from Dropbox
         run: |
-          curl -L -o project.zip "https://www.dropbox.com/scl/fi/loz91cw30krtl12xcsr2k/krimson_engine_v3.1.zip?rlkey=bo95c19j9gpzd8fey15mo42vd&st=c7oib2uj&dl=1"
-          rm -rf proj && mkdir proj
-          unzip -o project.zip -d proj
-          ls -la proj
-      - name: Build APK
-        run: |
-          DIR=$(dirname "$(find proj -name settings.gradle | head -1)")
-          echo "Project folder: $DIR"
-          (cd "$DIR" && gradle assembleDebug --stacktrace)
-      - uses: actions/upload-artifact@v4
+          curl -L -o project.zip "https://www.dropbox.com/scl/fi/pp9b4qmv6b88xhfzztnwn/krimson_engine_v4.0.zip?rlkey=pir9295d3kgtsar4ho8w8cqbk&st=ezclgy53&dl=1"
+          unzip -o project.zip
+
+      - name: Install Java
+        uses: actions/setup-java@v4
         with:
-          name: Krimson-RP-v3.1
-          path: "**/app/build/outputs/apk/debug/*.apk"
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: krimson-rp-v4
+          path: "**/build/outputs/apk/**/*.apk"
