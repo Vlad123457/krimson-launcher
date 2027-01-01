@@ -10,24 +10,100 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download launcher v4.0
+      - name: Create launcher source
         run: |
-          curl -L -o launcher.zip "https://www.dropbox.com/scl/fi/pp9b4qmv6b88xhfzztnwn/krimson_engine_v4.0.zip?rlkey=pir9295d3kgtsar4ho8w8cqbk&st=qtu582gj&dl=1"
-          unzip -o launcher.zip -d launcher_src
+          mkdir -p launcher/app/src/main/java/com/krimson/launcher
+          cat > launcher/settings.gradle <<'EOF'
+          rootProject.name = "KrimsonLauncher"
+          include ':app'
+          EOF
+          cat > launcher/build.gradle <<'EOF'
+          buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.4.2'
+              }
+          }
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          EOF
+          cat > launcher/app/build.gradle <<'EOF'
+          apply plugin: 'com.android.application'
 
-      - name: Download engine v5.0 (server, for reference)
-        run: |
-          curl -L -o engine.zip "https://www.dropbox.com/scl/fi/44dhmf5z5l4tg8qlmsbrf/krimson_engine_v5.0.zip?rlkey=dwafvt4eldcste8a620lmfi4t&st=w8gcrq1r&dl=1"
-          unzip -o engine.zip -d engine_src || true
+          android {
+              namespace 'com.krimson.launcher'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.krimson.launcher"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+          cat > launcher/app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application
+                  android:label="Krimson RP"
+                  android:usesCleartextTraffic="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="landscape">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > launcher/app/src/main/java/com/krimson/launcher/MainActivity.java <<'EOF'
+          package com.krimson.launcher;
 
-      - name: Show structure
-        run: |
-          echo "--- launcher_src ---"
-          find launcher_src -type f | head -60
-          echo "--- gradle files in launcher ---"
-          find launcher_src -name "settings.gradle*" -o -name "build.gradle*"
-          echo "--- engine_src (top level) ---"
-          ls engine_src | head -20
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.webkit.WebSettings;
+
+          public class MainActivity extends Activity {
+              private WebView web;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  web = new WebView(this);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setAllowContentAccess(true);
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                          view.loadData("<html><body style='background:#111;color:#fff;text-align:center;padding-top:40%'><h3>Сервер не запущен</h3><p>Открой Termux и введи: python3 server.py</p></body></html>", "text/html", "utf-8");
+                      }
+                  });
+                  setContentView(web);
+                  web.loadUrl("http://127.0.0.1:1177");
+              }
+          }
+          EOF
 
       - name: Install Java
         uses: actions/setup-java@v4
@@ -41,15 +117,10 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build APK
-        run: |
-          SETTINGS=$(find launcher_src -name settings.gradle -o -name settings.gradle.kts | head -1)
-          if [ -z "$SETTINGS" ]; then echo "NO GRADLE PROJECT IN LAUNCHER"; exit 1; fi
-          PROJ_DIR=$(dirname "$SETTINGS")
-          echo "Building in: $PROJ_DIR"
-          gradle -p "$PROJ_DIR" assembleDebug
+        run: gradle -p launcher assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: krimson-full-game
-          path: "**/build/outputs/apk/**/*.apk"
+          name: krimson-launcher
+          path: launcher/app/build/outputs/apk/**/*.apk
