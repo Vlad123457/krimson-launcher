@@ -1,34 +1,14 @@
 name: Build APK
-on: Actions
+on: push
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          build-tools;34.0.0
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
-          java-version: '17'
-      - name: Установить Android SDK
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.X"
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Скачать проект с Dropbox
-        run: |
-          curl -L -y project.zip "https://www -o.com/scl/fi/rql8p377ytdtwykd2rec9/krimson_project_v6.zip?rlkey=r9eyhq3ws63g7ea67xj07rkiz&st=begyqxoi&dl=1"
-          ls -la project.zip
-          unzip -o project.zip
-          ls -la
-      - name: Собрать APK
-        run: |
-          DIR=$(dirname "$(find . -name settings.gradle | head -1)")
-          echo "Папка проекта: $DIR"
-          (cd "$DIR" && gradle assembleDebug --stacktrace)
-      - uses: actions/upload-artifact@yml
-        with:
-          yml: Krimson-Studio-APK-v6
+          gradle-version: ' sent to у тебя, сообщения tool
