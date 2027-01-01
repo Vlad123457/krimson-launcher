@@ -9,19 +9,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Распаковать и собрать
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Установить Android SDK
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Скачать проект с Dropbox
         run: |
-          set -x
-          echo "=== ФАЙЛЫ В РЕПОЗИТОРИИ ==="
+          curl -L -o project.zip "https://www.dropbox.com/scl/fi/ps4u7tjnlgsp9kjoxo5u4/0_krimson_project.zip?rlkey=b3o0are1lm4sbwxqdf6p5v6n1&st=ab1g2fjs&dl=1"
+          ls -la project.zip
+          unzip -o project.zip
           ls -la
-          unzip -o Krimson_Studio_kit_FULL.zip
-          echo "=== ЧТО ВНУТРИ АРХИВА ==="
-          find . -maxdepth 4 | head -40
-          echo "=== ИЩЕМ GRADLEW ==="
-          find . -name gradlew
-          DIR=$(dirname "$(find . -name gradlew | head -1)")
-          chmod +x "$DIR/gradlew"
-          (cd "$DIR" && ./gradlew assembleDebug --stacktrace)
+      - name: Собрать APK
+        run: |
+          DIR=$(dirname "$(find . -name settings.gradle | head -1)")
+          echo "Папка проекта: $DIR"
+          (cd "$DIR" && gradle assembleDebug --stacktrace)
       - uses: actions/upload-artifact@v4
         with:
           name: Krimson-Studio-APK
