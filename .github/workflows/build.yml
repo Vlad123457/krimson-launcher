@@ -12,13 +12,11 @@ jobs:
 
       - name: Download project from Dropbox
         run: |
-          curl -L -o project.zip "https://www.dropbox.com/scl/fi/44dhmf5z5l4tg8qlmsbrf/krimson_engine_v5.0.zip?rlkey=dwafvt4eldcste8a620lmfi4t&st=phollehn&dl=1"
+          curl -L -o project.zip "https://www.dropbox.com/scl/fi/pp9b4qmv6b88xhfzztnwn/krimson_engine_v4.0.zip?rlkey=pir9295d3kgtsar4ho8w8cqbk&st=ezclgy53&dl=1"
           unzip -o project.zip
 
       - name: Show unpacked files
         run: |
-          echo "--- structure ---"
-          ls -R . | head -50
           echo "--- settings.gradle location ---"
           find . -name "settings.gradle" -o -name "settings.gradle.kts"
 
