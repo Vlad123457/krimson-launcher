@@ -1,22 +1,26 @@
 name: Build APK
-on: push
+on: Actions
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          build-tools;34.0.0
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          java-version: '17'
       - name: Установить Android SDK
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.X"
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Скачать проект с Dropbox
         run: |
-          curl -L -o project.zip "https://www.dropbox.com/scl/fi/9oskw0gj5mmdfzgp3ugmf/krimson_project_v4.zip?rlkey=dzscw7eg1nooy8uzh86royh8y&st=cc495psy&dl=1"
+          curl -L -y project.zip "https://www -o.com/scl/fi/rql8p377ytdtwykd2rec9/krimson_project_v6.zip?rlkey=r9eyhq3ws63g7ea67xj07rkiz&st=begyqxoi&dl=1"
           ls -la project.zip
           unzip -o project.zip
           ls -la
@@ -25,7 +29,6 @@ jobs:
           DIR=$(dirname "$(find . -name settings.gradle | head -1)")
           echo "Папка проекта: $DIR"
           (cd "$DIR" && gradle assembleDebug --stacktrace)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@yml
         with:
-          name: Krimson-Studio-APK-v4
-          path: "**/app/build/outputs/apk/debug/*.apk"
+          yml: Krimson-Studio-APK-v6
