@@ -12,15 +12,19 @@ jobs:
 
       - name: Download game from Dropbox
         run: |
-          curl -L -o project.zip "https://www.dropbox.com/scl/fi/44dhmf5z5l4tg8qlmsbrf/krimson_engine_v5.0.zip?rlkey=dwafvt4eldcste8a620lmfi4t&st=phollehn&dl=1"
+          curl -L -o project.zip "https://www.dropbox.com/scl/fi/44dhmf5z5l4tg8qlmsbrf/krimson_engine_v5.0.zip?rlkey=dwafvt4eldcste8a620lmfi4t&st=w8gcrq1r&dl=1"
           unzip -o project.zip
 
       - name: Show structure
         run: |
-          echo "--- folders and files ---"
-          ls -R . | head -80
-          echo "--- gradle files ---"
-          find . -name "settings.gradle*" -o -name "build.gradle*"
+          echo "--- outer archive ---"
+          ls -R . | head -40
+          echo "--- inner project.zip ---"
+          mkdir -p inner
+          unzip -o project.zip -d inner
+          find inner -type f | head -60
+          echo "--- gradle files inside ---"
+          find inner -name "settings.gradle*" -o -name "build.gradle*"
 
       - name: Install Java
         uses: actions/setup-java@v4
@@ -35,7 +39,9 @@ jobs:
 
       - name: Build APK
         run: |
-          PROJ_DIR=$(dirname "$(find . -name settings.gradle -o -name settings.gradle.kts | head -1)")
+          SETTINGS=$(find inner -name settings.gradle -o -name settings.gradle.kts | head -1)
+          if [ -z "$SETTINGS" ]; then echo "NO GRADLE PROJECT INSIDE"; exit 1; fi
+          PROJ_DIR=$(dirname "$SETTINGS")
           echo "Building in: $PROJ_DIR"
           gradle -p "$PROJ_DIR" assembleDebug
 
