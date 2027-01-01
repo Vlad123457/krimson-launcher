@@ -1,0 +1,59 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Krimson RP v6.0</title>
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#000;touch-action:none;
+-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%}
+#stick{position:fixed;left:26px;bottom:30px;width:124px;height:124px;border-radius:50%;
+border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.28)}
+#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;
+background:rgba(255,255,255,.65)}
+#enter{position:fixed;right:24px;bottom:60px;padding:14px 22px;font:bold 16px sans-serif;
+color:#fff;background:#0b6e26;border:2px solid rgba(255,255,255,.5);border-radius:12px;display:none}
+#login{position:fixed;inset:0;background:#101820;display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:10px;font:bold 16px sans-serif;color:#fff}
+#login input{width:220px;padding:10px;border-radius:8px;border:0;font:16px sans-serif}
+#login button{width:240px;padding:12px;border-radius:10px;border:0;font:bold 16px sans-serif}
+#bin{background:#0b6e26;color:#fff}#bup{background:#2e86de;color:#fff}
+#msg{min-height:20px;color:#ff9;font-size:14px}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="stick"><div id="knob"></div></div>
+<button id="enter">Ехать</button>
+<div id="login">
+  <div style="font-size:24px">KRIMSON RP v6.0</div>
+  <input id="inN" placeholder="Ник">
+  <input id="inP" type="password" placeholder="Пароль">
+  <button id="bin">Войти</button>
+  <button id="bup">Зарегистрироваться</button>
+  <div id="msg"></div>
+</div>
+<script>
+"use strict";
+// ===== КАРТА 48х48: дороги каждые 8 клеток =====
+var G=48,map=new Uint8Array(G*G);
+for(var i=0;i<G;i++)for(var j=0;j<G;j++){
+  var t=(i===0||j===0||i===G-1||j===G-1)?1:((i%8<2||j%8<2)?0:1+((i>>3)*3+(j>>3))%3);
+  map[i*G+j]=t;}
+function solid(x,z){var i=Math.floor(x),j=Math.floor(z);
+  return i<0||j<0||i>=G||j>=G?true:map[i*G+j]>0;}
+function roadAt(x,z){var i=Math.floor(x),j=Math.floor(z);
+  return (i%8<2)||(j%8<2);}
+// ===== ТЕКСТУРЫ =====
+function tex(w,h,fn){var c=document.createElement("canvas");c.width=w;c.height=h;
+  var x=c.getContext("2d");fn(x);
+  return new Uint32Array(x.getImageData(0,0,w,h).data.buffer);}
+function noise(x,w,h,amt){var d=x.getImageData(0,0,w,h);
+  for(var i=0;i<d.data.length;i+=4){var n=(Math.random()*2-1)*amt;
+    d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}
+  x.putImageData(d,0,0);}
+var WT=[
+ tex(64,64,function(x){x.fillStyle="#8a4a2e";x.fillRect(0,0,64,64);      // кирпич
+   x.strokeStyle="rgba(0,0,0,.3)";x.lineWidth=2;
+   for(var y=0;y<64;y+=8){x.beginPath();x.moveTo(0,y);x.lineTo(64,y);x.stroke();
+     for(var k=(y/8)%2?8:0;k<64;k+=16){x.beginPath();x.moveTo(k,y);x.lineTo(k,y+8);x.stroke();}}}),
+ tex(64,64,function(x){x.fillStyle="#7d8590";x.fillRect(0,0,64,64);       // серый офис
+   noise(x,64,64,12);
+   x.fillStyle="#1a2633";x.fillRect(8,10,20,22);x.fillRect(36,10,20,22);
+   x.fillStyle="#3d5a80";x.fillRect(10,12,16,8);x.fillRect(38,12,16,8);}),
