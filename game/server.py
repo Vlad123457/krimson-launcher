@@ -25,11 +25,10 @@ CARS = [
 players = {}
 
 def save():
-    with LOCK:
-        try:
-            json.dump(accs, open(ACC, "w"))
-        except Exception:
-            pass
+    try:
+        json.dump(accs, open(ACC, "w"))
+    except Exception:
+        pass
 
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -96,7 +95,14 @@ class H(http.server.SimpleHTTPRequestHandler):
         except Exception:
             pass
 
-socketserver.ThreadingTCPServer.allow_reuse_address = True
-with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), H) as httpd:
+class Quiet(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        pass  # обрыв соединения — не ошибка сервера, трассировка не нужна
+
+
+with Quiet(("0.0.0.0", PORT), H) as httpd:
     print("Krimson RP v6.0 server on 0.0.0.0:%d (multiplayer, 7 cars)" % PORT)
     httpd.serve_forever()
