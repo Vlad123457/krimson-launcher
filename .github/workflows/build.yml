@@ -250,18 +250,15 @@ jobs:
                   TextView t1 = label("KRIMSON RP", 42, Color.WHITE, true);
                   t1.setShadowLayer(14, 0, 0, Color.rgb(255, 200, 90));
                   TextView t2 = label(
-                          "\u041D\u043E\u0432\u043E\u0433\u043E\u0434\u043D\u0438\u0439 "
-                          + "\u0432\u044B\u043F\u0443\u0441\u043A v7.0", 17,
+                          "Новогодний выпуск v7.0", 17,
                           Color.rgb(255, 233, 168), false);
                   LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(
                           ViewGroup.LayoutParams.WRAP_CONTENT,
                           ViewGroup.LayoutParams.WRAP_CONTENT);
                   p2.topMargin = 6;
                   t2.setLayoutParams(p2);
-                  LinearLayout btnPlay = makeButton(
-                          "\u0418\u0413\u0420\u0410\u0422\u042C", Color.rgb(176, 42, 42));
-                  LinearLayout btnSet = makeButton(
-                          "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418",
+                  LinearLayout btnPlay = makeButton("ИГРАТЬ", Color.rgb(176, 42, 42));
+                  LinearLayout btnSet = makeButton("НАСТРОЙКИ",
                           Color.argb(70, 255, 255, 255));
                   btnPlay.setOnClickListener(v -> startGame());
                   btnSet.setOnClickListener(v -> {
@@ -277,8 +274,7 @@ jobs:
                           ViewGroup.LayoutParams.WRAP_CONTENT);
                   pe.topMargin = 24;
                   errText.setLayoutParams(pe);
-                  statusText = label(
-                          "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435...", 13,
+                  statusText = label("Подключение...", 13,
                           Color.rgb(159, 195, 255), false);
                   statusText.setGravity(Gravity.CENTER);
                   menu.addView(t1);
@@ -304,31 +300,25 @@ jobs:
                   card.setBackground(cd);
                   int pad = 40;
                   card.setPadding(pad, pad, pad, pad);
-                  TextView title = label(
-                          "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418 "
-                          + "\u0421\u0415\u0420\u0412\u0415\u0420\u0410",
+                  TextView title = label("НАСТРОЙКИ СЕРВЕРА",
                           22, Color.rgb(255, 233, 168), true);
                   title.setGravity(Gravity.CENTER);
                   card.addView(title);
-                  card.addView(label(
-                          "\u0410\u0434\u0440\u0435\u0441 "
-                          + "\u0441\u0435\u0440\u0432\u0435\u0440\u0430", 14,
+                  card.addView(label("Адрес сервера", 14,
                           Color.rgb(200, 215, 240), false),
                           new LinearLayout.LayoutParams(
                                   ViewGroup.LayoutParams.WRAP_CONTENT,
                                   ViewGroup.LayoutParams.WRAP_CONTENT));
                   etHost = makeField("127.0.0.1");
                   card.addView(etHost);
-                  card.addView(label(
-                          "\u041F\u043E\u0440\u0442", 14,
+                  card.addView(label("Порт", 14,
                           Color.rgb(200, 215, 240), false),
                           new LinearLayout.LayoutParams(
                                   ViewGroup.LayoutParams.WRAP_CONTENT,
                                   ViewGroup.LayoutParams.WRAP_CONTENT));
                   etPort = makeField("1177");
                   card.addView(etPort);
-                  LinearLayout btnSave = makeButton(
-                          "\u0421\u041E\u0425\u0420\u0410\u041D\u0418\u0422\u042C",
+                  LinearLayout btnSave = makeButton("СОХРАНИТЬ",
                           Color.rgb(31, 122, 63));
                   btnSave.setOnClickListener(v -> {
                       String host = etHost.getText().toString().trim();
@@ -336,18 +326,13 @@ jobs:
                       try {
                           port = Integer.parseInt(etPort.getText().toString().trim());
                       } catch (Exception e) {
-                          title.setText(
-                              "\u041F\u043E\u0440\u0442 "
-                              + "\u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C "
-                              + "\u0447\u0438\u0441\u043B\u043E\u043C");
+                          title.setText("Порт должен быть числом");
                           return;
                       }
                       if (host.isEmpty()) host = "127.0.0.1";
                       prefs.edit().putString("host", host)
                               .putInt("port", port).apply();
-                      title.setText(
-                          "\u041D\u0410\u0421\u0422\u0420\u041E\u0419\u041A\u0418 "
-                          + "\u0421\u0415\u0420\u0412\u0415\u0420\u0410");
+                      title.setText("НАСТРОЙКИ СЕРВЕРА");
                       settingsPanel.setVisibility(View.GONE);
                       menu.setVisibility(View.VISIBLE);
                   });
@@ -379,10 +364,8 @@ jobs:
                               inGame = false;
                               web.setVisibility(View.GONE);
                               errText.setText(
-                                  "\u0421\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 "
-                                  + "\u0437\u0430\u043F\u0443\u0449\u0435\u043D.\n"
-                                  + "\u041E\u0442\u043A\u0440\u043E\u0439 Termux: "
-                                  + "python3 server.py");
+                                  "Сервер не запущен.\n"
+                                  + "Открой Termux: python3 server.py");
                               menu.setVisibility(View.VISIBLE);
                           }
                       }
